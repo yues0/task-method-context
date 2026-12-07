@@ -1,25 +1,39 @@
 import { EventEmitter } from './EventEmitter';
 
-/*
-1) В методе subscribe подпишитесь на событие click с помощью EventEmitter.on(eventName, callback).
-В обработчике нужно увеличивать значение поля count на 1
-2)В методе unsubscribe отпишитесь от события click с помощью EventEmitter.off(eventName, callback).
-В качестве callback нужно передавать тот же самый обработчик, который был передан при подписке.
+/**
+ * 1. Работа с EventEmitter
  */
 export const obj = {
     count: 0,
-    subscribe() {},
-    unsubscribe() {},
+
+    // Сохраняем ссылку на обработчик, чтобы использовать её в unsubscribe
+    _handler: null,
+
+    subscribe() {
+        // Создаем функцию-обработчик, которая увеличивает count
+        this._handler = () => {
+            this.count += 1;
+        };
+        // Подписываемся на событие 'click'
+        EventEmitter.on('click', this._handler);
+    },
+
+    unsubscribe() {
+        // Отписываемся от события, передавая ту же самую функцию
+        EventEmitter.off('click', this._handler);
+    },
 };
 
-/*
-Сделайте так, чтобы метод first вызывал метод second со своими аргументами, но в обратном порядке:
-
-obj1.first(1, 2, 3);
-// Внутренний вызов должен быть равносилен obj1.second(3, 2, 1)
+/**
+ * 2. Вызов метода second из first с обратными аргументами
  */
 export const obj1 = {
-    first(...args) {},
+    first(...args) {
+        // Вызываем second с перевернутым массивом аргументов
+        // Метод reverse() меняет массив на месте, поэтому используем [...args], чтобы не испортить исходный
+        this.second(...args.reverse());
+    },
+
     second() {
         // здесь ничего писать не нужно
     },
